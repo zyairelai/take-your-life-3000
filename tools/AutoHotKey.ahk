@@ -15,3 +15,32 @@
     For window in ComObjCreate("Shell.Application").Windows
         window.Refresh()
 return
+
+#IfWinActive ahk_class CabinetWClass
+^+q::
+    hwnd := WinActive("A")
+    ControlGet, activeTab, Hwnd,, ShellTabWindowClass1, ahk_id %hwnd%
+
+    for window in ComObjCreate("Shell.Application").Windows {
+        if (window.HWND != hwnd)
+            continue
+
+        ; Match the visible tab: ask the window for its IShellBrowser handle
+        sb := ComObjQuery(window, "{4C96BE40-915C-11CF-99D3-00AA004AE837}"
+                                , "{000214E2-0000-0000-C000-000000000046}")
+        if !sb
+            continue
+        DllCall(NumGet(NumGet(sb+0) + 3*A_PtrSize), "Ptr", sb, "Ptr*", thisTab)
+        ObjRelease(sb)
+        if (thisTab != activeTab)
+            continue
+
+        doc := window.Document
+        if InStr(doc.GroupBy, "ItemTypeText")
+            doc.GroupBy := "System.Null"
+        else
+            doc.GroupBy := "System.ItemTypeText"
+        break
+    }
+return
+#IfWinActive
