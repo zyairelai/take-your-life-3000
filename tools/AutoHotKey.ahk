@@ -36,10 +36,15 @@ return
             continue
 
         doc := window.Document
-        if InStr(doc.GroupBy, "ItemTypeText")
+        if InStr(doc.GroupBy, "ItemTypeText") {
+            ; Turn off: no grouping, back to sort by Name ascending
             doc.GroupBy := "System.Null"
-        else
+            doc.SortColumns := "prop:+System.ItemNameDisplay;"
+        } else {
+            ; Turn on: group by Type, sort by Type ascending
             doc.GroupBy := "System.ItemTypeText"
+            doc.SortColumns := "prop:+System.ItemTypeText;"
+        }
         break
     }
 return
